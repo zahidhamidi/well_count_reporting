@@ -15,8 +15,9 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = 8787;
 
-const projectsRoot = path.resolve(__dirname, "..", "..");
-const optimizedScript = path.join(projectsRoot, "interact_well_count", "well_count_optimized.py");
+const toolRoot = path.resolve(__dirname, "..");
+const sharedProjectsRoot = path.resolve(toolRoot, "..");
+const optimizedScript = path.join(toolRoot, "interact_well_count", "well_count_optimized.py");
 
 function resolvePythonExec() {
   if (process.env.PYTHON_EXEC) {
@@ -24,8 +25,8 @@ function resolvePythonExec() {
   }
 
   const candidates = [
-    path.join(projectsRoot, "ddh_internal_tool", ".venv", "bin", "python"),
-    path.join(projectsRoot, "ddh_internal_tool", ".venv", "Scripts", "python.exe")
+    path.join(sharedProjectsRoot, "ddh_internal_tool", ".venv", "bin", "python"),
+    path.join(sharedProjectsRoot, "ddh_internal_tool", ".venv", "Scripts", "python.exe")
   ];
 
   const found = candidates.find((candidate) => fs.existsSync(candidate));
@@ -180,7 +181,7 @@ app.post("/api/process-start", upload.single("file"), async (req, res) => {
   res.json({ runId });
 
   const child = spawn(pythonExec, args, {
-    cwd: projectsRoot,
+    cwd: toolRoot,
     stdio: ["ignore", "pipe", "pipe"]
   });
 
