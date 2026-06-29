@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 
-const API_BASE = "http://localhost:8787";
+const API_BASE =
+  (import.meta.env.VITE_API_BASE && String(import.meta.env.VITE_API_BASE).trim()) ||
+  `${window.location.protocol}//${window.location.hostname}:8787`;
 
 function getTabLabel(fileName) {
   const upper = String(fileName || "").toUpperCase();

@@ -16,8 +16,28 @@ const app = express();
 const PORT = 8787;
 
 const projectsRoot = path.resolve(__dirname, "..", "..");
-const pythonExec = path.join(projectsRoot, "ddh_internal_tool", ".venv", "bin", "python");
 const optimizedScript = path.join(projectsRoot, "interact_well_count", "well_count_optimized.py");
+
+function resolvePythonExec() {
+  if (process.env.PYTHON_EXEC) {
+    return process.env.PYTHON_EXEC;
+  }
+
+  const candidates = [
+    path.join(projectsRoot, "ddh_internal_tool", ".venv", "bin", "python"),
+    path.join(projectsRoot, "ddh_internal_tool", ".venv", "Scripts", "python.exe")
+  ];
+
+  const found = candidates.find((candidate) => fs.existsSync(candidate));
+  if (found) {
+    return found;
+  }
+
+  // Fall back to PATH-resolved Python executables.
+  return process.platform === "win32" ? "python" : "python3";
+}
+
+const pythonExec = resolvePythonExec();
 
 const runsDir = path.join(__dirname, "runs");
 fs.mkdirSync(runsDir, { recursive: true });
@@ -164,6 +184,16 @@ app.post("/api/process-start", upload.single("file"), async (req, res) => {
     stdio: ["ignore", "pipe", "pipe"]
   });
 
+  child.on("error", (err) => {
+    const state = runState.get(runId);
+    if (!state) return;
+
+    state.status = "error";
+    state.progress = 100;
+    state.error = `Unable to start Python process (${pythonExec}): ${err.message}`;
+    state.logs += `\n[launcher error] ${err.message}\n`;
+  });
+
   child.stdout.on("data", (d) => {
     const chunk = d.toString();
     const state = runState.get(runId);
@@ -251,4 +281,5 @@ app.get("/api/download-all/:runId", (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Well count backend running at http://localhost:${PORT}`);
+  console.log(`Using Python executable: ${pythonExec}`);
 });

@@ -13,10 +13,23 @@ This app has two parts:
 ## Prerequisites
 
 - Node.js 18+
-- Python environment already available at:
-  - /Users/zahidhamidi96/Projects/ddh_internal_tool/.venv/bin/python
+- Python environment available either as:
+  - /Users/zahidhamidi96/Projects/ddh_internal_tool/.venv/bin/python (macOS/Linux), or
+  - /Users/zahidhamidi96/Projects/ddh_internal_tool/.venv/Scripts/python.exe (Windows)
 - Well count engine script:
   - /Users/zahidhamidi96/Projects/interact_well_count/well_count_optimized.py
+
+Optional environment variable for backend Python path:
+
+```bash
+PYTHON_EXEC=/absolute/path/to/python
+```
+
+Optional frontend API override:
+
+```bash
+VITE_API_BASE=http://<host>:8787
+```
 
 ## Run Backend
 
